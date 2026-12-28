@@ -1592,7 +1592,14 @@ compute_exhaustiveness_and_usefulness (Resolver::TypeCheckContext *ctx,
 
   // Base case: there are no columns in matrix.
   if (matrix.get_place_infos ().empty ())
-    return WitnessMatrix::make_empty ();
+    {
+      // A guard can be false, so guarded rows alone don't cover the case.
+      for (const MatrixRow &row : matrix.get_rows ())
+	if (!row.is_under_guard ())
+	  return WitnessMatrix::make_empty ();
+
+      return WitnessMatrix::make_unit ();
+    }
 
   std::vector<Constructor> heads;
   for (auto head : matrix.heads ())
